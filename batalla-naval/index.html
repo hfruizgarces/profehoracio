@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<title>Batalla naval</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{ color-scheme:dark; --bg-1:#1e1147; --bg-2:#3b1785; --bg-3:#5b21b6; --text:#f6f3ff; --accent:#fbbf24;
+  --font-display:'Baloo 2',system-ui,sans-serif; --font-body:'Nunito',system-ui,sans-serif; }
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;width:100%;overflow-x:hidden;color:var(--text);font-family:var(--font-body);min-height:100vh;-webkit-tap-highlight-color:transparent;
+  background:radial-gradient(circle at 15% 0%,var(--bg-3),transparent 55%),radial-gradient(circle at 85% 100%,#2a0f66,transparent 55%),linear-gradient(160deg,var(--bg-1),var(--bg-2));background-attachment:fixed}
+button{font-family:inherit}
+.hidden{display:none !important}
+.screen{display:none;flex-direction:column;align-items:center;position:relative;z-index:1}
+.screen.active{display:flex}
+#screen-modo,#screen-linea{width:100%}
+#app,#app2,#app3{width:100%;max-width:900px;margin:0 auto;padding:clamp(10px,2.5vw,24px)}
+.card{width:100%;position:relative;max-width:980px;margin:0 auto;padding:4px 10px 6px}
+.home-title{text-align:center;font-family:var(--font-display);font-weight:800;margin:0 0 6px;line-height:1.1;padding:0 48px}
+.mv-pregunta{text-align:center;text-wrap:balance;font-family:var(--font-display);font-size:1.25rem;margin:6px 0 2px}
+.icon-btn{display:inline-flex;align-items:center;cursor:pointer}
+.mv-fila-chip{margin-top:30px}@media(max-width:600px){body .mv-fila-chip{margin-top:58px}}
+.mv-atras-home{position:absolute;left:6px;top:6px;z-index:5}
+.mv-casa-home{position:absolute;right:6px;top:6px;z-index:5}
+/* sala en línea */
+.ln{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;max-width:520px;margin:16px auto 6px}
+#bCrear{width:min(100%,300px);margin:0 auto}.ln-tipos{display:flex;gap:8px}.ln-tipo{flex:1;padding:10px 8px;border-radius:14px;border:2px solid rgba(196,181,253,.5);background:rgba(255,255,255,.08);color:#fff;font-family:var(--font-body);cursor:pointer;text-align:center;display:flex;flex-direction:column;gap:4px}.ln-tipo b{font-family:var(--font-display);font-size:1rem}.ln-tipo small{font-weight:700;font-size:.78rem;opacity:.9;line-height:1.2}.ln-tipo:active{transform:scale(.97)}.ln-tipo:hover{border-color:#fbbf24}
+.ln-bloque{width:100%;padding:10px 12px;border-radius:16px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(196,181,253,.3)}
+.ln-bloque label{display:block;font-family:var(--font-display);font-weight:800;margin-bottom:6px;font-size:1rem}
+.ln input{width:100%;padding:9px 12px;border-radius:14px;border:2px solid rgba(196,181,253,.6);background:rgba(20,8,50,.55);color:#fff;font:800 1.05rem var(--font-body);outline:none}
+.ln input:focus{border-color:#fbbf24}
+.ln-cod{display:flex;gap:8px;align-items:center}
+.ln-cod input{text-transform:uppercase;letter-spacing:.3em;text-align:center;max-width:9em}
+.ln-lista{max-height:21vh;overflow:auto;display:flex;flex-direction:column;gap:6px}
+.ln-mesa{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:12px;background:rgba(255,255,255,.08);font-weight:800}
+.ln-mesa .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ln-priv{ background:none; border:0; color:#c4b5fd; font:inherit; font-size:.8rem; font-weight:700; text-decoration:underline; cursor:pointer; padding:2px 6px; margin:-4px auto 6px; display:block; text-align:center; }
+.ln-vacio{margin:0;color:#d8ccf7;font-weight:700;font-size:.92rem}
+.ln-msg{margin:0;min-height:1.3em;text-align:center;font-weight:800;color:#fda4af}
+.ln-codigo{font:800 clamp(2.6rem,14vw,4.4rem)/1 var(--font-display);letter-spacing:.18em;padding:10px 18px 10px 28px;border-radius:20px;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 2px #fbbf24;color:#fde68a}
+.ln-esp{text-align:center;font-weight:800;margin:0;text-wrap:balance}
+/* juego */
+#screen-juego{align-items:stretch;width:100%}
+body.en-juego{overflow:hidden;height:100dvh;min-height:0}
+body.en-juego #screen-juego{height:100dvh}
+.app-header.app-topbar{display:flex;align-items:center;justify-content:space-between;gap:6px;flex:none;width:100%;max-width:900px;margin:0 auto;padding:2px 10px 0;flex-wrap:nowrap}
+.app-topbar .side{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.mv-universo .app-header.app-topbar .mv-av{width:clamp(56px,14vw,84px);height:clamp(56px,14vw,84px)}
+.chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;flex:none}
+.chip{padding:5px 14px;border-radius:999px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(196,181,253,.4);font-family:var(--font-display);font-weight:800;font-size:1rem}
+.chip.urg{background:rgba(251,113,133,.25);box-shadow:inset 0 0 0 1.5px #fb7185;color:#fecdd3}
+.msg{flex:none;min-height:2.7em;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:clamp(1rem,.85rem + .7vw,1.3rem);line-height:1.25;text-wrap:balance;max-width:640px}
+.msg.mal{color:#fda4af}.msg.bien{color:#6ee7b7}.msg.pista{color:#fde68a}
+.fila{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;flex:none}
+.btn-orbita.ancho{font-size:1.1rem;padding-right:1.6em}
+.btn-orbita[disabled]{opacity:.45;pointer-events:none;filter:grayscale(.5)}
+#cartel{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;pointer-events:none;background:rgba(20,8,50,.4)}
+#cartel .caja{padding:18px 30px;border-radius:26px;text-align:center;font-family:var(--font-display);font-weight:800;box-shadow:0 10px 40px rgba(0,0,0,.6);animation:pop .5s cubic-bezier(.2,.9,.3,1.3) both}
+#cartel .grande{font-size:clamp(1.8rem,9vw,3rem);line-height:1.1}
+#cartel .chico{font-size:clamp(.95rem,3.6vw,1.2rem);margin-top:4px;font-weight:700}
+#cartel.gana .caja{background:linear-gradient(160deg,#bbf7d0,#10b981);color:#022c22}
+#cartel.pierde .caja{background:linear-gradient(160deg,#fecdd3,#e11d48);color:#4c0519}
+#cartel.tablas .caja{background:linear-gradient(160deg,#fef3c7,#f59e0b);color:#451a03}
+@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+.shake{animation:shake .32s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+
+#screen-juego{align-items:stretch;width:100%}
+.cuerpo{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;max-width:900px;margin:0 auto;padding:2px 12px 10px}
+.chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;flex:none}
+.chip{padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(196,181,253,.4);font-family:var(--font-display);font-weight:800;font-size:.95rem}
+.chip.turno{background:rgba(251,191,36,.18);box-shadow:inset 0 0 0 1.5px #fbbf24;color:#fff}
+.chip.rival{box-shadow:inset 0 0 0 1px #38bdf8;color:#bae6fd}
+#tableros{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;align-items:stretch;gap:6px}
+.tb{display:flex;flex-direction:column;align-items:center;min-height:0;min-width:0}
+.tb.en{flex:1.55 1 0}.tb.mi{flex:1 1 0}
+.tb h3{flex:none;margin:0 0 2px;font-family:var(--font-display);font-size:.9rem;font-weight:800;color:#bae6fd;letter-spacing:.02em}
+.tb.mi h3{color:#d9d0f7}
+.tb .caja{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;container-type:size}
+.tb svg{width:min(100cqw,100cqh);height:min(100cqw,100cqh);display:block;touch-action:manipulation;user-select:none}
+.tb.en svg .c{cursor:crosshair}.tb.mi svg .c{cursor:pointer}
+.tb.solo{flex:1 1 0}
+#filaCol{flex-wrap:nowrap;gap:6px}#filaCol .btn-orbita{font-size:.82rem;padding-right:.9em}
+body.coloca .tb.en{display:none}
+body.coloca .tb.mi h3{display:none}
+.nuevo{animation:chof .55s ease-out both;transform-box:fill-box;transform-origin:center}
+@keyframes chof{0%{transform:scale(2.4);opacity:0}55%{transform:scale(.85);opacity:1}100%{transform:scale(1)}}
+.mira{animation:mira .7s ease-in-out infinite alternate}
+@keyframes mira{from{opacity:.55}to{opacity:1}}
+.hund{animation:pulso .9s ease-in-out infinite alternate}
+@keyframes pulso{from{opacity:.5}to{opacity:1}}
+#stage{position:relative;flex:1;min-height:0;width:100%;display:flex;flex-direction:column}
+@media (min-aspect-ratio:11/10) and (min-width:760px){
+  #tableros{flex-direction:row;align-items:stretch;gap:20px}
+  .tb.en,.tb.mi{flex:1 1 0}
+  body.coloca .tb.mi{flex:1 1 0;max-width:640px;margin:0 auto}
+  .tb h3{font-size:1.05rem}
+}
+@media (min-width:900px) and (min-height:640px){ .msg{font-size:clamp(1.1rem,2.1vh,1.6rem);max-width:min(900px,90vw)} .chip{font-size:clamp(.95rem,1.8vh,1.3rem);padding:6px 16px} .fila .btn-orbita{font-size:clamp(.95rem,1.9vh,1.3rem)} }
+
+</style>
+<link rel="stylesheet" href="../mathverse-ui.css">
+</head>
+<body class="mv-universo">
+<div id="monedasPill" class="hidden" style="position:fixed;bottom:12px;right:12px;z-index:99998"></div>
+
+<!-- Sala en línea -->
+<div class="screen active" id="screen-linea"><div id="app3"><main><div class="card mv-items-card">
+<a class="icon-btn btn-orbita v-azul mv-atras-home" id="bAtrasLinea" href="../index.html" title="Volver" aria-label="Volver"><span class="bola"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 5l-7 7 7 7"/></svg></span></a>
+<a class="icon-btn btn-orbita v-violeta mv-casa-home" href="../index.html" title="Ir al inicio" aria-label="Ir al inicio"><span class="bola"><svg viewBox="0 0 24 24"><path d="M3.5 11.5 12 4l8.5 7.5M6 10v9h12v-9M10 19v-5h4v5"/></svg></span></a>
+<h1 class="home-title" style="font-size:clamp(1.3rem,5.2vw,2.8rem)">Batalla naval</h1>
+<div class="mv-fila-chip" id="mvChipHome3"></div>
+<div class="ln" id="lnMenu">
+  <div class="ln-bloque hidden" id="lnNombreBox"><label for="inNombre">Tu nombre</label><input id="inNombre" maxlength="16" autocomplete="off" placeholder="Escribe tu nombre"></div>
+  <button class="btn-orbita v-verde ancho hidden" id="bContinuar" type="button"><span class="bola">▶</span><span id="txCont">Continuar tu partida</span></button>
+  <button class="btn-orbita v-azul ancho" id="bCrear" type="button"><span class="bola">＋</span>Crear mesa</button>
+  <button class="ln-priv" id="bCrearPriv" type="button">🔒 o crea una mesa privada (solo entra quien tenga tu código)</button>
+  <div class="ln-bloque"><label for="inCodigo">¿Tienes un código?</label><div class="ln-cod"><input id="inCodigo" maxlength="4" autocomplete="off" placeholder="ABCD"><button class="btn-orbita v-oro chico" id="bEntrarCod" type="button"><span class="bola">→</span>Entrar</button></div></div>
+  <div class="ln-bloque"><label>Mesas abiertas</label><div class="ln-lista" id="lnLista"><p class="ln-vacio">Cargando…</p></div></div>
+  <p class="ln-msg" id="lnMsg"></p>
+</div>
+<div class="ln hidden" id="lnEspera">
+  <p class="ln-esp">Tu mesa está lista. Comparte este código:</p>
+  <div class="ln-codigo" id="lnCodigo">----</div>
+  <p class="ln-esp" id="lnEspTxt">Esperando a tu rival…</p>
+  <button class="btn-orbita v-rosa" id="bCancelarMesa" type="button"><span class="bola">✕</span>Cancelar mesa</button>
+</div>
+</div></main></div></div>
+
+<!-- Juego -->
+<div class="screen" id="screen-juego">
+<header class="app-header app-topbar"><div class="side left"><button class="icon-btn btn-orbita v-azul" id="btn-back" type="button" title="Salir a las mesas" aria-label="Salir a las mesas"><span class="bola"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 5l-7 7 7 7"/></svg></span></button></div><div class="mv-centro" id="mvChipHeader"></div><div class="side right"><a class="icon-btn btn-orbita v-violeta" id="btn-casa" href="../index.html" title="Ir al inicio" aria-label="Ir al inicio"><span class="bola"><svg viewBox="0 0 24 24"><path d="M3.5 11.5 12 4l8.5 7.5M6 10v9h12v-9M10 19v-5h4v5"/></svg></span></a></div></header>
+<div class="cuerpo">
+  <div class="chips"><span class="chip" id="chTurno">Coloca tu flota</span><span class="chip hidden" id="chReloj">⏱ 0:45</span><span class="chip rival hidden" id="chHund"></span></div>
+  <div id="stage">
+    <div id="tableros">
+      <div class="tb en" id="tbEn"><h3 id="hEn">Mar de tu rival</h3><div class="caja"><svg id="svEn" viewBox="0 0 450 450" role="img" aria-label="Mar del rival"></svg></div></div>
+      <div class="tb mi" id="tbMi"><h3>Tu flota</h3><div class="caja"><svg id="svMi" viewBox="0 0 450 450" role="img" aria-label="Tu flota"></svg></div></div>
+    </div>
+    <div id="cartelBox"></div>
+  </div>
+  <div class="msg" id="msg"></div>
+  <div class="fila" id="filaCol">
+    <button class="btn-orbita v-oro" id="bGirar" type="button"><span class="bola">↻</span>Girar</button>
+    <button class="btn-orbita v-azul" id="bMezclar" type="button"><span class="bola">🔀</span>Mezclar</button>
+    <button class="btn-orbita v-verde" id="bListo" type="button"><span class="bola">✔</span>¡Listo!</button>
+  </div>
+  <div class="fila hidden" id="filaDisp">
+    <button class="btn-orbita v-verde ancho" id="bFuego" type="button" disabled><span class="bola">🎯</span><span id="txFuego">¡Fuego!</span></button>
+    <button class="btn-orbita v-rosa" id="bAband" type="button"><span class="bola">🏳</span><span id="txAband">Abandonar</span></button>
+  </div>
+  <div class="fila hidden" id="filaFin"><button class="btn-orbita v-verde ancho" id="bSig" type="button"><span class="bola">▶</span>Volver a las mesas</button></div>
+</div>
+</div>
+
+<script>
+
+</script>
+<script id="juego">
+
+const RECURSO = 'batalla-naval', JUEGO_ID = 'batalla-naval', SIG_ESTADO = 'colocando', SS_KEY = 'bnMesa';
+let AlumnoActual = null;
+try{ var _g=JSON.parse(sessionStorage.getItem('profehoracio_alumno_actual')||'null'); if(_g && _g.id && _g.nombre) AlumnoActual=_g; }catch(e){}
+function reportar(peso){ if(AlumnoActual && typeof window.reportarProgresoPractica==='function'){ try{ window.reportarProgresoPractica(AlumnoActual.id, RECURSO, 1, 0, peso); }catch(e){} } }
+function iniciarHeartbeatTiempo(){
+  if(typeof window.iniciarHeartbeatMathverse==='function') window.iniciarHeartbeatMathverse(function(){ return AlumnoActual && AlumnoActual.id; }, RECURSO);
+  else setTimeout(iniciarHeartbeatTiempo,100);
+}
+if(AlumnoActual) iniciarHeartbeatTiempo();
+const $ = id => document.getElementById(id);
+function pantalla(id){
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  $(id).classList.add('active'); document.body.classList.toggle('en-juego', id==='screen-juego'); window.scrollTo(0,0);
+}
+function msg(t,tipo){ const m=$('msg'); m.textContent=t; m.className='msg'+(tipo?' '+tipo:''); }
+
+/* ============ Motor: tablero 8×8, flota de 5 barcos ============ */
+const N = 8, NC = 64, BARCOS = [4,3,3,2,2], LET = 'ABCDEFGH', CASILLAS = 14;
+const nombreCel = c => LET[c % N] + (Math.floor(c / N) + 1);          // índice → "B4"
+/* flota = lista de 14 números: celda + 64 × (número de barco) */
+function flotaAleatoria(){
+  for(;;){
+    const ocu = new Array(NC).fill(false), out = []; let ok = true;
+    for(let b = 0; b < BARCOS.length && ok; b++){
+      let puesto = false;
+      for(let t = 0; t < 200 && !puesto; t++){
+        const h = Math.random() < .5, len = BARCOS[b];
+        const r = Math.floor(Math.random() * (h ? N : N - len + 1)), c = Math.floor(Math.random() * (h ? N - len + 1 : N));
+        const cel = []; for(let i = 0; i < len; i++) cel.push((r + (h ? 0 : i)) * N + c + (h ? i : 0));
+        if(cel.some(x => ocu[x])) continue;
+        cel.forEach(x => { ocu[x] = true; out.push(x + NC * b); }); puesto = true;
+      }
+      if(!puesto) ok = false;
+    }
+    if(ok) return out;
+  }
+}
+function mapaFlota(f){ const m = new Int8Array(NC).fill(-1); (f||[]).forEach(v => { m[v % NC] = Math.floor(v / NC); }); return m; }
+/* disparos que hizo el jugador "slot" según la lista de jugadas */
+function disparosDe(d, jug, slot){ const o = []; jug.forEach((c,i) => { if(turnoDe(d,i) === slot) o.push(c); }); return o; }
+function hundidos(mapa, disp){          // número de barco → true si todas sus casillas fueron tocadas
+  const s = new Set(disp), res = {};
+  for(let b = 0; b < BARCOS.length; b++){ let todo = true, hay = false; for(let c = 0; c < NC; c++) if(mapa[c] === b){ hay = true; if(!s.has(c)) todo = false; } res[b] = hay && todo; }
+  return res;
+}
+
+/* ============ Estado ============ */
+const G = { selB:-1, d:null, jug:[], mi:null, fase:'', listo:false, sel:-1, fin:false, ocupado:false, anim:-1, tTurno:0, relojIv:null, reclamado:false, empezando:false, tFase:0 };
+function detenerJuego(){ if(G.relojIv){ clearInterval(G.relojIv); G.relojIv=null; } G.fase=''; G.fin=false; G.d=null; G.jug=[]; G.sel=-1; G.listo=false; G.mi=null; document.body.classList.remove('coloca'); }
+const miSlot = () => S.slot, otro = () => 3 - S.slot;
+
+/* ============ Dibujo ============ */
+const CEL = 50;
+function svgTablero(opts){
+  /* opts: mapa (flota a mostrar o null), disp (disparos recibidos/hechos), rivalMapa (para marcar toques), mostrarBarcos, sel, anim */
+  let h = `<defs><linearGradient id="gMar${opts.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0e4a7c"/><stop offset="1" stop-color="#0a2f58"/></linearGradient></defs>`;
+  h += `<rect x="0" y="0" width="450" height="450" rx="18" fill="#0b1437"/>`;
+  for(let i = 0; i < N; i++){
+    h += `<text x="${CEL + CEL/2 + i*CEL}" y="${CEL/2 + 7}" text-anchor="middle" font-size="22" font-weight="800" fill="#bae6fd" font-family="Baloo 2,system-ui,sans-serif">${LET[i]}</text>`;
+    h += `<text x="${CEL/2}" y="${CEL + CEL/2 + 8 + i*CEL}" text-anchor="middle" font-size="22" font-weight="800" fill="#bae6fd" font-family="Baloo 2,system-ui,sans-serif">${i+1}</text>`;
+  }
+  h += `<rect x="${CEL}" y="${CEL}" width="${N*CEL}" height="${N*CEL}" rx="6" fill="url(#gMar${opts.id})"/>`;
+  for(let i = 0; i <= N; i++){ h += `<path d="M${CEL+i*CEL} ${CEL}v${N*CEL}M${CEL} ${CEL+i*CEL}h${N*CEL}" stroke="rgba(186,230,253,.28)" stroke-width="1.5"/>`; }
+  const px = c => CEL + (c % N) * CEL, py = c => CEL + Math.floor(c / N) * CEL;
+  // barcos (propios, o enemigos ya hundidos)
+  if(opts.barcos){
+    for(let b = 0; b < BARCOS.length; b++){
+      if(!opts.barcos[b]) continue;
+      const cel = []; for(let c = 0; c < NC; c++) if(opts.mapa[c] === b) cel.push(c);
+      if(!cel.length) continue; const a = cel[0], z = cel[cel.length-1], hor = (z - a) < N && cel.length > 1 && Math.floor(a/N) === Math.floor(z/N);
+      const w = hor ? (z - a + 1) * CEL : CEL, hh = hor ? CEL : (Math.floor(z/N) - Math.floor(a/N) + 1) * CEL;
+      const hund = opts.hund && opts.hund[b];
+      h += `<rect class="${hund?'hund':''}" x="${px(a)+5}" y="${py(a)+5}" width="${w-10}" height="${hh-10}" rx="${CEL/2.4}" fill="${hund?'#7f1d1d':'#94a3b8'}" stroke="${hund?'#fb7185':(opts.selB===b?'#fbbf24':'#e2e8f0')}" stroke-width="${opts.selB===b?5:3}"/>`;
+      if(!hund) h += `<rect x="${px(a)+12}" y="${py(a)+12}" width="${w-24}" height="${hh-24}" rx="${CEL/3.4}" fill="#64748b" opacity=".75"/>`;
+    }
+  }
+  // disparos
+  const toc = c => opts.tocado(c);
+  opts.disp.forEach(c => {
+    const cx = px(c) + CEL/2, cy = py(c) + CEL/2, nuevo = (c === opts.anim);
+    if(toc(c)) h += `<g class="${nuevo?'nuevo':''}"><circle cx="${cx}" cy="${cy}" r="17" fill="#ef4444" stroke="#fff" stroke-width="3"/><path d="M${cx-8} ${cy-8}l16 16M${cx+8} ${cy-8}l-16 16" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g>`;
+    else h += `<g class="${nuevo?'nuevo':''}"><circle cx="${cx}" cy="${cy}" r="9" fill="#e0f2fe" opacity=".92"/><circle cx="${cx}" cy="${cy}" r="16" fill="none" stroke="#e0f2fe" stroke-width="2.5" opacity=".6"/></g>`;
+  });
+  if(opts.sel >= 0){ const c = opts.sel, cx = px(c) + CEL/2, cy = py(c) + CEL/2;
+    h += `<g class="mira" pointer-events="none"><rect x="${px(c)+3}" y="${py(c)+3}" width="${CEL-6}" height="${CEL-6}" rx="8" fill="rgba(251,191,36,.22)" stroke="#fbbf24" stroke-width="4"/><path d="M${cx} ${py(c)+4}v10M${cx} ${py(c)+CEL-14}v10M${px(c)+4} ${cy}h10M${px(c)+CEL-14} ${cy}h10" stroke="#fde68a" stroke-width="3.5" stroke-linecap="round"/></g>`; }
+  if(opts.tocable){ for(let c = 0; c < NC; c++) h += `<rect class="c" data-c="${c}" x="${px(c)}" y="${py(c)}" width="${CEL}" height="${CEL}" fill="transparent"/>`; }
+  return h;
+}
+function dibujar(){
+  const d = G.d; if(!d) return;
+  const yo = miSlot(), ri = otro();
+  const mapaMi = mapaFlota(G.mi || (yo===1 ? d.flota1 : d.flota2));
+  const flotaRival = ri===1 ? d.flota1 : d.flota2, mapaRi = mapaFlota(flotaRival);
+  const dispMios = disparosDe(d, G.jug, yo), dispRival = disparosDe(d, G.jug, ri);
+  const hundRi = hundidos(mapaRi, dispMios), hundMi = hundidos(mapaMi, dispRival);
+  // mi tablero
+  $('svMi').innerHTML = svgTablero({ id:'M', mapa:mapaMi, barcos:{0:1,1:1,2:1,3:1,4:1}, hund:hundMi, disp:dispRival, tocado:c => mapaMi[c] >= 0, sel:-1, anim:G.animMi, tocable:(G.fase==='colocando' && !G.listo), selB:G.selB });
+  $('svMi').querySelectorAll('.c').forEach(r => r.addEventListener('click', () => tocarMio(+r.dataset.c)));
+  // tablero del rival (solo se ven mis disparos y los barcos hundidos)
+  const barcosVis = {}; Object.keys(hundRi).forEach(b => { if(hundRi[b]) barcosVis[b] = 1; });
+  const puedo = puedoDisparar();
+  $('svEn').innerHTML = svgTablero({ id:'E', mapa:mapaRi, barcos:barcosVis, hund:hundRi, disp:dispMios, tocado:c => mapaRi[c] >= 0, sel:puedo ? G.sel : -1, anim:G.anim, tocable:puedo });
+  $('svEn').querySelectorAll('.c').forEach(r => r.addEventListener('click', () => apuntar(+r.dataset.c)));
+  const nH = Object.values(hundRi).filter(Boolean).length, nM = Object.values(hundMi).filter(Boolean).length;
+  const ch = $('chHund'); ch.classList.toggle('hidden', G.fase !== 'jugando'); ch.textContent = '💥 Hundiste ' + nH + '/5 · Te hundieron ' + nM + '/5';
+  $('hEn').textContent = 'Mar de ' + (S.rival || 'tu rival');
+  return { dispMios, dispRival, hundRi, hundMi, mapaMi, mapaRi };
+}
+function puedoDisparar(){ return G.fase === 'jugando' && !G.fin && !G.ocupado && turnoDe(G.d, G.jug.length) === miSlot(); }
+
+/* ============ Colocación ============ */
+function mezclar(){ G.mi = flotaAleatoria(); G.selB = -1; dibujar(); }
+/* Mover y girar barcos a mano: toca un barco para elegirlo y luego la casilla donde quieres su proa; ↻ Girar lo rota. */
+function celdasBarco(f, b){ return f.filter(v => Math.floor(v / NC) === b).map(v => v % NC).sort((a,z) => a - z); }
+function esHor(cel){ return cel.length > 1 && cel[1] - cel[0] === 1; }
+function colocarBarco(b, r, c, hor){
+  const len = BARCOS[b];
+  r = Math.max(0, Math.min(r, hor ? N - 1 : N - len)); c = Math.max(0, Math.min(c, hor ? N - len : N - 1));
+  const nuevas = []; for(let i = 0; i < len; i++) nuevas.push((r + (hor ? 0 : i)) * N + c + (hor ? i : 0));
+  const otras = new Set(G.mi.filter(v => Math.floor(v / NC) !== b).map(v => v % NC));
+  if(nuevas.some(x => otras.has(x))) return false;
+  G.mi = G.mi.filter(v => Math.floor(v / NC) !== b).concat(nuevas.map(x => x + NC * b)); return true;
+}
+function tocarMio(c){
+  if(G.fase !== 'colocando' || G.listo) return;
+  const mapa = mapaFlota(G.mi), b = mapa[c];
+  if(b >= 0){ G.selB = (G.selB === b) ? -1 : b; msg(G.selB >= 0 ? 'Barco de ' + BARCOS[b] + ' elegido. Toca la casilla donde quieres ponerlo, o ↻ Girar.' : 'Toca un barco para moverlo.', 'pista'); dibujar(); return; }
+  if(G.selB < 0){ msg('Toca un barco para elegirlo y luego la casilla donde lo quieres.', 'pista'); return; }
+  const cel = celdasBarco(G.mi, G.selB), hor = esHor(cel);
+  if(colocarBarco(G.selB, Math.floor(c / N), c % N, hor)){ msg('Listo. Mueve otro barco o pulsa ¡Listo!', 'pista'); } else { msg('Ahí no cabe: se cruza con otro barco. Prueba en otra casilla.', 'mal'); }
+  dibujar();
+}
+function girar(){
+  if(G.fase !== 'colocando' || G.listo) return;
+  if(G.selB < 0){ msg('Primero toca el barco que quieres girar.', 'pista'); return; }
+  const cel = celdasBarco(G.mi, G.selB), hor = esHor(cel), a = cel[0], antes = G.mi.slice();
+  if(!colocarBarco(G.selB, Math.floor(a / N), a % N, !hor)){ G.mi = antes; msg('Ahí no se puede girar: se cruza con otro barco. Muévelo y gíralo otra vez.', 'mal'); }
+  dibujar();
+}
+function entrarColocando(d){
+  G.fase = 'colocando'; G.fin = false; G.jug = []; G.sel = -1; G.selB = -1; G.listo = false; G.reclamado = false; G.tFase = Date.now();
+  document.body.classList.add('coloca'); pantalla('screen-juego');
+  $('filaCol').classList.remove('hidden'); $('filaDisp').classList.add('hidden'); $('filaFin').classList.add('hidden'); $('cartelBox').innerHTML = '';
+  $('bMezclar').disabled = false; $('bListo').disabled = false; $('bGirar').disabled = false; $('bAband').classList.remove('hidden'); $('filaDisp').classList.add('hidden');
+  const f = miSlot()===1 ? d.flota1 : d.flota2;
+  G.mi = (f && f.length === CASILLAS) ? f.slice() : flotaAleatoria();
+  if(f && f.length === CASILLAS) G.listo = true;
+  textoColocando(); dibujar(); iniciarReloj();
+}
+function textoColocando(){
+  const ch = $('chTurno'); ch.className = 'chip'; ch.textContent = 'Coloca tu flota';
+  if(G.listo){ msg('Flota lista. Esperando a que ' + (S.rival || 'tu rival') + ' termine…', 'pista'); $('bMezclar').disabled = true; $('bListo').disabled = true; $('bGirar').disabled = true; }
+  else msg('Coloca tu flota: toca un barco y luego la casilla donde lo quieres (↻ Girar lo gira). ¡Sin que se crucen!', 'pista');
+}
+$('bMezclar').addEventListener('click', () => { if(G.listo) return; mezclar(); });
+$('bGirar').addEventListener('click', girar);
+$('bListo').addEventListener('click', () => {
+  if(G.listo || G.fase !== 'colocando') return; G.listo = true; textoColocando();
+  const campo = miSlot() === 1 ? 'flota1' : 'flota2';
+  window.SALA.actualizar(S.code, { [campo]: G.mi }).catch(e => { console.error(e); G.listo = false; $('bMezclar').disabled = false; $('bListo').disabled = false; $('bGirar').disabled = false; msg('No se pudo enviar tu flota. Intenta de nuevo.', 'mal'); });
+});
+
+/* ============ Partida ============ */
+function entrarJugando(d){
+  G.fase = 'jugando'; G.fin = false; G.sel = -1; G.reclamado = false; G.ocupado = false;
+  document.body.classList.remove('coloca'); pantalla('screen-juego');
+  $('filaCol').classList.add('hidden'); $('filaDisp').classList.remove('hidden'); $('filaFin').classList.add('hidden'); $('cartelBox').innerHTML = '';
+  $('txFuego').textContent = '¡Fuego!'; $('bFuego').disabled = true; $('txAband').textContent = 'Abandonar'; L.confirmando = null;
+  G.tTurno = Date.now(); iniciarReloj();
+}
+function apuntar(c){
+  if(!puedoDisparar()) return;
+  const ya = disparosDe(G.d, G.jug, miSlot()); if(ya.indexOf(c) >= 0){ msg('Ya disparaste a ' + nombreCel(c) + '. Elige otra casilla.', 'mal'); return; }
+  G.sel = c; $('bFuego').disabled = false; $('txFuego').textContent = '¡Fuego a ' + nombreCel(c) + '!';
+  msg('Apuntas a ' + nombreCel(c) + '. Pulsa ¡Fuego! o toca otra casilla.', 'pista'); dibujar();
+}
+$('bFuego').addEventListener('click', () => {
+  if(!puedoDisparar() || G.sel < 0) return;
+  const c = G.sel, d = G.d, nueva = G.jug.concat([c]);
+  const antes = G.jug; G.jug = nueva; G.sel = -1; G.ocupado = true; G.anim = c; $('bFuego').disabled = true; $('txFuego').textContent = '¡Fuego!';
+  const est = dibujar(); G.animMi = -1;
+  const total = disparosDe(d, nueva, miSlot()).filter(x => est.mapaRi[x] >= 0).length;
+  const fin = total === CASILLAS ? { resultado: 'j' + miSlot(), motivo: 'hundida' } : null;
+  const campos = { jugadas: nueva }; if(fin){ campos.estado = 'fin'; campos.resultado = fin.resultado; campos.motivo = fin.motivo; }
+  window.SALA.actualizar(S.code, campos).then(() => {
+    G.ocupado = false; G.tTurno = Date.now();
+    const toc = est.mapaRi[c] >= 0;
+    if(fin){ cerrar({ ganador: miSlot(), motivo: 'hundida' }); return; }
+    const hundNuevo = toc && Object.keys(est.hundRi).some(b => est.hundRi[b] && est.mapaRi[c] === +b);
+    if(hundNuevo) msg('🚢 ¡Hundiste un barco de ' + BARCOS[est.mapaRi[c]] + ' casillas en ' + nombreCel(c) + '!', 'bien');
+    else if(toc) msg('💥 ¡Tocado en ' + nombreCel(c) + '!', 'bien');
+    else msg('💧 Agua en ' + nombreCel(c) + '. Turno de ' + (S.rival || 'tu rival') + '.', 'pista');
+    textoTurno(); dibujar();
+  }).catch(e => { console.error(e); G.jug = antes; G.ocupado = false; G.anim = -1; msg('No se pudo enviar tu disparo (' + ((e && e.code) || 'error') + '). Intenta de nuevo.', 'mal'); dibujar(); });
+});
+function textoTurno(){
+  const ch = $('chTurno'), mio = puedoDisparar() || (G.ocupado && false);
+  const mioT = turnoDe(G.d, G.jug.length) === miSlot();
+  ch.className = 'chip' + (mioT ? ' turno' : ''); ch.textContent = mioT ? '🎯 Tu turno' : '⏳ Turno de ' + (S.rival || 'tu rival');
+}
+function aplicarRemoto(d){
+  G.d = d;
+  if(G.fase === 'jugando' && !G.fin){
+    if(d.jugadas.length > G.jug.length){
+      const antes = G.jug.length; G.jug = d.jugadas.slice(); G.tTurno = Date.now();
+      const c = d.jugadas[d.jugadas.length - 1], quien = turnoDe(d, d.jugadas.length - 1);
+      if(quien !== miSlot()){
+        G.animMi = c; const est = dibujar(); G.animMi = -1;
+        const toc = est.mapaMi[c] >= 0, hund = toc && est.hundMi[est.mapaMi[c]];
+        if(hund) msg('💥 ' + (S.rival||'Tu rival') + ' hundió tu barco de ' + BARCOS[est.mapaMi[c]] + ' en ' + nombreCel(c) + '.', 'mal');
+        else if(toc) msg('💥 ' + (S.rival||'Tu rival') + ' te tocó en ' + nombreCel(c) + '. ¡Tu turno!', 'mal');
+        else msg('💧 ' + (S.rival||'Tu rival') + ' disparó a ' + nombreCel(c) + ': agua. ¡Tu turno!', 'pista');
+        if(toc){ try{ mvFallo(); }catch(e){} }
+      }
+    }
+    if(d.estado === 'fin'){ G.jug = d.jugadas.slice(); cerrar({ ganador: d.resultado === 'j1' ? 1 : 2, motivo: d.motivo }); return; }
+    textoTurno(); dibujar();
+  } else if(d.estado === 'fin' && !G.fin){ cerrar({ ganador: d.resultado === 'j1' ? 1 : 2, motivo: d.motivo }); }
+}
+function cerrar(res){
+  if(G.fin) return; G.fin = true; G.ocupado = false; G.fase = 'fin';
+  if(G.relojIv){ clearInterval(G.relojIv); G.relojIv = null; } $('chReloj').classList.add('hidden');
+  try{ sessionStorage.removeItem(SS_KEY); }catch(e){}
+  const gane = res.ganador === miSlot(), ab = res.motivo === 'abandono', ti = res.motivo === 'tiempo';
+  let clase, grande, chico;
+  if(gane){ clase = 'gana'; grande = '🏆 ¡Ganaste!'; chico = ab ? 'Tu rival abandonó' : ti ? 'A tu rival se le acabó el tiempo' : '¡Hundiste toda su flota!'; msg('🎉 ¡Felicitaciones, le ganaste a ' + (S.rival || 'tu rival') + '!', 'bien'); try{ mvExito(); }catch(e){}
+    if(res.motivo === 'hundida' && G.jug.length >= 12) reportar(5); }
+  else { clase = 'pierde'; grande = '😔 Perdiste'; chico = ab ? 'Abandonaste la partida' : ti ? 'Se te acabó el tiempo' : (S.rival || 'Tu rival') + ' hundió toda tu flota'; msg('Ganó ' + (S.rival || 'tu rival') + '. ¡Revancha en otra mesa!', 'mal'); try{ mvFallo(); }catch(e){} }
+  document.body.classList.remove('coloca'); $('chTurno').className = 'chip'; $('chTurno').textContent = 'Fin de la partida';
+  $('filaCol').classList.add('hidden'); $('filaDisp').classList.add('hidden'); $('filaFin').classList.remove('hidden');
+  // al terminar se muestra la flota del rival entera
+  if(G.d && G.d.flota1 && G.d.flota1.length === CASILLAS && G.d.flota2 && G.d.flota2.length === CASILLAS) mostrarTodo();
+  setTimeout(() => { if(G.fin) $('cartelBox').innerHTML = '<div id="cartel" class="' + clase + '"><div class="caja"><div class="grande">' + grande + '</div><div class="chico">' + chico + '</div></div></div>'; }, 700);
+}
+function mostrarTodo(){
+  const d = G.d, ri = otro(), mapaRi = mapaFlota(ri === 1 ? d.flota1 : d.flota2), dispMios = disparosDe(d, G.jug, miSlot());
+  const todos = {0:1,1:1,2:1,3:1,4:1};
+  $('svEn').innerHTML = svgTablero({ id:'E', mapa:mapaRi, barcos:todos, hund:hundidos(mapaRi, dispMios), disp:dispMios, tocado:c => mapaRi[c] >= 0, sel:-1, anim:-1, tocable:false });
+  dibujar2Mi();
+}
+function dibujar2Mi(){}
+function cerrarMesaJuego(){
+  if(!G.fin && $('screen-juego').classList.contains('active')){ G.fin = true; try{ sessionStorage.removeItem(SS_KEY); }catch(e){} if(G.relojIv){ clearInterval(G.relojIv); G.relojIv=null; } $('chReloj').classList.add('hidden'); document.body.classList.remove('coloca'); msg('La mesa se cerró.', 'mal'); $('filaCol').classList.add('hidden'); $('filaDisp').classList.add('hidden'); $('filaFin').classList.remove('hidden'); }
+  else if(!$('screen-juego').classList.contains('active')) irLinea();
+}
+function extraCrear(){ return { flota1:[], flota2:[] }; }
+function onMesaJuego(d){
+  G.d = d;
+  if(d.estado === 'colocando'){
+    if(G.fase !== 'colocando' || !$('screen-juego').classList.contains('active')) entrarColocando(d);
+    // si los dos están listos, quien lo vea primero abre la partida
+    if(d.flota1 && d.flota1.length === CASILLAS && d.flota2 && d.flota2.length === CASILLAS && !G.empezando){
+      G.empezando = true; window.SALA.actualizar(S.code, { estado:'jugando' }).catch(() => {}).then(() => { setTimeout(() => { G.empezando = false; }, 3000); });
+    }
+    return;
+  }
+  if(d.estado === 'jugando'){
+    if(G.fase !== 'jugando'){ if(!G.mi) G.mi = (miSlot()===1 ? d.flota1 : d.flota2).slice(); G.jug = []; entrarJugando(d); }
+    aplicarRemoto(d); if(G.jug.length === 0){ msg(turnoDe(d, 0) === miSlot() ? '¡Empiezas tú! Toca una casilla del mar de ' + (S.rival || 'tu rival') + ' para apuntar.' : 'Empieza ' + (S.rival || 'tu rival') + '. Espera su disparo.', 'pista'); }
+    return;
+  }
+  if(d.estado === 'fin'){ if(!$('screen-juego').classList.contains('active')){ if(!d.jugadas.length && d.motivo !== 'abandono') return; if(G.fase === '') { try{ sessionStorage.removeItem(SS_KEY); }catch(e){} irLinea(); return; } } G.jug = (d.jugadas || []).slice(); cerrar({ ganador: d.resultado === 'j1' ? 1 : 2, motivo: d.motivo }); }
+}
+
+/* ============ Reloj ============ */
+const T_DISPARO = 45, T_COLOCAR = 75;
+function iniciarReloj(){ if(G.relojIv) clearInterval(G.relojIv); G.tTurno = Date.now(); G.tFase = Date.now(); G.relojIv = setInterval(tickReloj, 500); tickReloj(); }
+function tickReloj(){
+  const ch = $('chReloj');
+  if(G.fin || !G.d || !$('screen-juego').classList.contains('active')){ ch.classList.add('hidden'); return; }
+  if(G.fase === 'colocando'){
+    const resto = T_COLOCAR - (Date.now() - G.tFase) / 1000; ch.classList.remove('hidden'); ch.textContent = '⏱ ' + fmtSeg(resto); ch.classList.toggle('urg', resto <= 15);
+    const listoRival = (otro() === 1 ? G.d.flota1 : G.d.flota2); const rivalListo = listoRival && listoRival.length === CASILLAS;
+    if(resto <= 0 && !G.reclamado){
+      if(!G.listo){ if(G.mi && !G.listo) $('bListo').click(); }       // se acabó tu tiempo: se envía la flota que tienes
+      else if(!rivalListo){ G.reclamado = true; window.SALA.terminar(S.code, 'j' + miSlot(), 'tiempo').then(() => cerrar({ ganador: miSlot(), motivo: 'tiempo' })).catch(() => { setTimeout(() => { G.reclamado = false; }, 5000); }); }
+    }
+    return;
+  }
+  if(G.fase !== 'jugando'){ ch.classList.add('hidden'); return; }
+  const resto = T_DISPARO - (Date.now() - G.tTurno) / 1000, mio = turnoDe(G.d, G.jug.length) === miSlot();
+  ch.classList.remove('hidden'); ch.textContent = '⏱ ' + (mio ? 'Tú: ' : 'Rival: ') + fmtSeg(resto); ch.classList.toggle('urg', resto <= 15);
+  if(resto <= 0 && !mio && !G.reclamado){
+    G.reclamado = true;
+    window.SALA.terminar(S.code, 'j' + miSlot(), 'tiempo').then(() => cerrar({ ganador: miSlot(), motivo: 'tiempo' })).catch(() => { setTimeout(() => { G.reclamado = false; }, 5000); });
+  }
+}
+
+/* ============ Botones ============ */
+$('bAband').addEventListener('click', () => {
+  if(G.fin) return;
+  if(!L.confirmando){ $('txAband').textContent = '¿Seguro? Toca otra vez'; L.confirmando = setTimeout(() => { L.confirmando = null; $('txAband').textContent = 'Abandonar'; }, 3500); return; }
+  clearTimeout(L.confirmando); L.confirmando = null;
+  window.SALA.terminar(S.code, 'j' + otro(), 'abandono').catch(() => {});
+  cerrar({ ganador: otro(), motivo: 'abandono' });
+});
+$('btn-back').addEventListener('click', () => { if(G.fin){ cortarEscuchas(); irLinea(); return; } irLinea(); });
+$('bSig').addEventListener('click', () => { cortarEscuchas(); irLinea(); });
+window.MV_NO_AVISOS = () => $('screen-juego').classList.contains('active') || ($('screen-linea').classList.contains('active') && !$('lnEspera').classList.contains('hidden'));
+(function(){
+  function montar(n){ n=n||0;
+    if(typeof window.montarChipCompanero==='function'){
+      [['mvChipHome3',{grande:true}],['mvChipHeader',{grande:false}]].forEach(function(p){
+        var e=document.getElementById(p[0]); if(e && !e.dataset.mv){ e.dataset.mv='1'; window.montarChipCompanero(e,p[1]); } });
+    } else if(n<100){ setTimeout(function(){ montar(n+1); },100); } }
+  montar();
+  document.addEventListener('keydown',function(e){
+    if(e.key!=='Enter' || e.repeat) return;
+    var b=document.querySelector('#bSig'); if(!b || b.offsetParent===null || b.disabled || document.activeElement===b) return;
+    e.preventDefault(); b.click();
+  });
+})();
+
+
+/* ---------- Sala en línea (compartida) ---------- */
+const L = { unMesa:null, unLista:null, confirmando:null };
+const S = { code:null, slot:0, rival:'', miNombre:'' };
+function esperarS(f,n){ n=n||0; if(window.SALA) f(); else if(n<80) setTimeout(()=>esperarS(f,n+1),100); else msgL('No se pudo conectar. Revisa tu conexión.'); }
+function msgL(t){ $('lnMsg').textContent=t||''; }
+function nombreOK(){
+  if(AlumnoActual) return AlumnoActual.nombre;
+  const n=$('inNombre').value.trim().slice(0,16);
+  if(!n){ msgL('Escribe tu nombre para jugar.'); $('inNombre').focus(); return null; }
+  try{ localStorage.setItem(SS_KEY+'Nombre',n); }catch(e){}
+  S.miNombre=n; return n;
+}
+function cortarEscuchas(){ if(L.unMesa){ L.unMesa(); L.unMesa=null; } if(L.unLista){ L.unLista(); L.unLista=null; } }
+function irLinea(){
+  cortarEscuchas(); try{ detenerJuego(); }catch(e){} pantalla('screen-linea'); $('lnMenu').classList.remove('hidden'); $('lnEspera').classList.add('hidden'); msgL('');
+  $('lnNombreBox').classList.toggle('hidden',!!AlumnoActual);
+  if(!AlumnoActual && !$('inNombre').value){ try{ $('inNombre').value=localStorage.getItem(SS_KEY+'Nombre')||''; }catch(e){} }
+  $('bContinuar').classList.add('hidden'); $('lnLista').innerHTML='<p class="ln-vacio">Cargando…</p>';
+  esperarS(async()=>{
+    const yo=await window.SALA.uid();
+    L.unLista=window.SALA.abiertas(lista=>{
+      const ahora=Date.now(), mias=l=>l.uid1===yo||l.uid2===yo;
+      const v=lista.filter(m=>!mias(m) && ahora-(m.creadaMs||0)<30*60000).sort((a,b)=>b.creadaMs-a.creadaMs);
+      $('lnLista').innerHTML = v.length ? v.map(m=>`<div class="ln-mesa"><span class="n">${String(m.nom1).replace(/[<>&]/g,'')}</span><button class="btn-orbita v-verde chico" data-code="${m.code}" type="button"><span class="bola">●</span>Sentarse</button></div>`).join('') : '<p class="ln-vacio">No hay mesas abiertas ahora. ¡Crea una!</p>';
+      $('lnLista').querySelectorAll('[data-code]').forEach(b=>b.addEventListener('click',()=>unirse(b.dataset.code)));
+    });
+    let code=null; try{ code=sessionStorage.getItem(SS_KEY); }catch(e){}
+    if(code){ const d=await window.SALA.leer(code); if(d && (d.estado==='jugando'||d.estado==='colocando') && (d.uid1===yo||d.uid2===yo)){ $('bContinuar').dataset.code=code; $('bContinuar').classList.remove('hidden'); } else { try{ sessionStorage.removeItem(SS_KEY); }catch(e){} } }
+  });
+}
+function mostrarEspera(code){ $('lnMenu').classList.add('hidden'); $('lnEspera').classList.remove('hidden'); $('lnCodigo').textContent=code; }
+function suscribir(code,slot){
+  S.code=code; S.slot=slot; try{ sessionStorage.setItem(SS_KEY,code); }catch(e){}
+  if(L.unMesa) L.unMesa(); L.unMesa=window.SALA.escuchar(code,onMesa);
+}
+async function crear(abierta){
+  const n=nombreOK(); if(!n) return; msgL('');
+  esperarS(async()=>{ try{ const r=await window.SALA.crear(abierta,n,AlumnoActual?AlumnoActual.id:'',extraCrear()); if(L.unLista){ L.unLista(); L.unLista=null; } $('lnEspTxt').textContent = abierta ? 'Avisamos a todos los conectados. La invitación dura 2 minutos. Esperando a tu rival…' : 'Mesa cerrada: solo entra quien tenga el código. Esperando a tu rival…'; mostrarEspera(r.code); suscribir(r.code,r.slot); if(abierta && window.mvMesas) window.mvMesas.anunciar(JUEGO_ID,r.code,n); }catch(e){ console.error(e); msgL('No se pudo crear la mesa. Revisa tu conexión.'); } });
+}
+async function unirse(code){
+  code=String(code||'').trim().toUpperCase(); if(code.length!==4){ msgL('El código tiene 4 letras o números.'); return; }
+  const n=nombreOK(); if(!n) return; msgL('');
+  esperarS(async()=>{ try{ const r=await window.SALA.unirse(code,n,AlumnoActual?AlumnoActual.id:'',SIG_ESTADO); if(window.mvMesas) window.mvMesas.retirar(JUEGO_ID,code); suscribir(code,r.slot); }catch(e){
+    msgL(e && e.message==='noexiste' ? 'No existe una mesa con ese código.' : e && e.message==='ocupada' ? 'Esa mesa ya tiene rival.' : 'No se pudo entrar a la mesa. Revisa tu conexión.'); } });
+}
+function onMesa(d){
+  if(!d){ cerrarMesaJuego(); return; }
+  S.rival = S.slot===1 ? d.nom2 : d.nom1;
+  if(d.estado==='esperando'){ mostrarEspera(S.code); return; }
+  onMesaJuego(d);
+}
+const turnoDe = (d,n) => (n%2===0) ? d.empieza : 3-d.empieza;   // qué jugador (1 o 2) hace la jugada número n
+const fmtSeg = t => { t=Math.max(0,Math.ceil(t)); return Math.floor(t/60)+':'+String(t%60).padStart(2,'0'); };
+$('bCrear').addEventListener('click',()=>crear(true));
+$('bCrearPriv').addEventListener('click',()=>crear(false));
+$('bEntrarCod').addEventListener('click',()=>unirse($('inCodigo').value));
+$('inCodigo').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.stopPropagation(); unirse($('inCodigo').value); } });
+$('inCodigo').addEventListener('input',e=>{ e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,''); });
+$('bContinuar').addEventListener('click',()=>{ const code=$('bContinuar').dataset.code; esperarS(async()=>{ const d=await window.SALA.leer(code), yo=await window.SALA.uid(); if(!d){ irLinea(); return; } suscribir(code, d.uid1===yo?1:2); }); });
+$('bCancelarMesa').addEventListener('click',()=>{ const c=S.code; cortarEscuchas(); try{ sessionStorage.removeItem(SS_KEY); }catch(e){} if(c){ window.SALA.cancelar(c).catch(()=>{}); if(window.mvMesas) window.mvMesas.retirar(JUEGO_ID,c); } irLinea(); });
+window.addEventListener('pagehide',()=>{ try{ if(S.code && !$('lnEspera').classList.contains('hidden')) window.mvMesas.retirar(JUEGO_ID,S.code); }catch(e){} });
+/* Entrar por invitación (?mesa=CODIGO), crear directo (?crear=1) o a la sala (?online=1). */
+function arrancarSala(){
+  esperarS(async()=>{
+    const q=new URLSearchParams(location.search), m=(q.get('mesa')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,4);
+    irLinea();
+    if(m.length===4){ $('inCodigo').value=m; if(AlumnoActual) unirse(m); else msgL('Escribe tu nombre y toca → para sentarte en la mesa.'); }
+    else if(q.get('crear')){ if(AlumnoActual) crear(true); else msgL('Escribe tu nombre y toca Crear mesa.'); }
+  });
+}
+
+window.mvExito = function(){ try{ if(window.reaccionCompanero) window.reaccionCompanero('bien'); }catch(e){} };
+window.mvFallo = function(){ try{ if(window.reaccionCompanero) window.reaccionCompanero('mal'); }catch(e){} };
+arrancarSala();
+
+</script>
+<script type="module" src="../mathverse-core.js"></script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.0.0/firebase-app.js";
+import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.0.0/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, runTransaction, onSnapshot, collection, query, where, limit, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.0.0/firebase-firestore.js";
+const firebaseConfig = {
+  apiKey: "AIzaSyDrwcG84h88gOf9FkUlZbECZ2qrO14KhO4",
+  authDomain: "profehoracio-online.firebaseapp.com",
+  projectId: "profehoracio-online",
+  storageBucket: "profehoracio-online.firebasestorage.app",
+  messagingSenderId: "TU_SENDER_ID",
+  appId: "1:337766647406:web:6f13e95cb71b5f89cfc87f"
+};
+const app = initializeApp(firebaseConfig, "bnOnline");
+const auth = getAuth(app), db = getFirestore(app), COL = 'mesasBatallaNaval';
+const ref = code => doc(db, COL, code);
+async function uid(){ if(!auth.currentUser) await signInAnonymously(auth); return auth.currentUser.uid; }
+const ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const gen = () => Array.from({length:4}, () => ABC[Math.floor(Math.random()*ABC.length)]).join('');
+/* Mesas en línea (cada alumno crea la suya; no necesita al profesor).
+   uid1 = quien creó la mesa, uid2 = quien se sienta. "empieza" (1 o 2) = quién juega primero. "jugadas" = lista de jugadas en orden, se alternan los turnos.
+   estado = esperando | colocando (solo Batalla naval) | jugando | fin. resultado = 'j1' | 'j2'. */
+window.SALA = {
+  uid,
+  async crear(abierta, nombre, idAlumno, extra){
+    const u = await uid();
+    for(let i=0;i<8;i++){
+      const code = gen(); if((await getDoc(ref(code))).exists()) continue;
+      await setDoc(ref(code), Object.assign({ estado:'esperando', abierta:!!abierta, uid1:u, uid2:null, nom1:nombre, nom2:'', id1:idAlumno||'', id2:'', jugadas:[], empieza:(Math.random()<.5?1:2), resultado:'', motivo:'', creadaMs:Date.now(), actualizadoMs:Date.now(), ultMov:serverTimestamp() }, extra||{}));
+      return { code, slot:1 };
+    }
+    throw new Error('sin codigo');
+  },
+  async unirse(code, nombre, idAlumno, estadoSig){
+    const u = await uid();
+    return await runTransaction(db, async tx => {
+      const s = await tx.get(ref(code)); if(!s.exists()) throw new Error('noexiste');
+      const d = s.data();
+      if(d.uid1 === u) return { slot:1 }; if(d.uid2 === u) return { slot:2 };
+      if(d.estado !== 'esperando' || d.uid2 != null) throw new Error('ocupada');
+      tx.update(ref(code), { uid2:u, nom2:nombre, id2:idAlumno||'', estado:estadoSig, abierta:false, actualizadoMs:Date.now(), ultMov:serverTimestamp() });
+      return { slot:2 };
+    });
+  },
+  async leer(code){ try{ await uid(); const s = await getDoc(ref(code)); return s.exists() ? s.data() : null; }catch(e){ return null; } },
+  escuchar(code, cb){ return onSnapshot(ref(code), s => cb(s.exists() ? s.data() : null), e => console.error(e)); },
+  abiertas(cb){ let un = () => {}, cancel = false; uid().then(() => { if(cancel) return; un = onSnapshot(query(collection(db, COL), where('abierta','==',true), where('estado','==','esperando'), limit(30)), snap => cb(snap.docs.map(d => Object.assign({ code:d.id }, d.data()))), e => console.error(e)); }); return () => { cancel = true; un(); }; },
+  async actualizar(code, campos){ await uid(); await updateDoc(ref(code), Object.assign({ actualizadoMs:Date.now(), ultMov:serverTimestamp() }, campos)); },
+  async terminar(code, resultado, motivo){ await uid(); await updateDoc(ref(code), { estado:'fin', resultado, motivo, actualizadoMs:Date.now() }); },
+  async cancelar(code){ await uid(); await deleteDoc(ref(code)); }
+};
+</script>
+</body>
+</html>
